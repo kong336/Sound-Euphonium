@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15号车上位机</title>
+<style>
+:root{
+  --bg:#0a0c10;--bg2:#0e1117;--panel:#12151c;--panel2:#181c25;--panel3:#1f2430;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+  --ink:#e9ecf3;--mute:#8b93a7;--dim:#566079;
+  --acc:#6d8bff;--acc2:#8fa6ff;--a:#5b9dff;--b:#ffb547;--ok:#3ddc97;--warn:#ffcc4d;--bad:#ff5d6c;--car:#a78bfa;--go:#ffb547;--sel:#2ee6b8;
+  --r:10px;--shadow:0 10px 30px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.04) inset;
+  --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;font:13px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+::selection{background:#6d8bff55}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#ffffff14;border-radius:10px;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:#ffffff26;background-clip:padding-box;border:3px solid transparent}
+button{font:inherit;color:inherit}
+kbd{font:11px var(--mono);padding:0 5px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;color:var(--mute);background:#ffffff06}
+
+header{display:flex;gap:8px;align-items:center;padding:8px 14px;background:linear-gradient(180deg,#12151cf2,#0e1117f2);border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;margin-right:8px;font-weight:650;font-size:14px;letter-spacing:.3px}
+.brand i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 210deg,#6d8bff,#a78bfa,#2ee6b8,#6d8bff);box-shadow:0 0 18px #6d8bff55;display:inline-block}
+.brand small{color:var(--dim);font-weight:500;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:#ffffff06;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums;border:1px solid var(--line);font-size:12px;transition:color .2s,border-color .2s,background .2s}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
+.pill.ok{color:var(--ok);border-color:#3ddc9733;background:#3ddc970d}.pill.ok::before{opacity:1;box-shadow:0 0 8px currentColor}
+.pill.bad{color:var(--bad);border-color:#ff5d6c33;background:#ff5d6c0d}
+.pill.warn{color:var(--warn);border-color:#ffcc4d33;background:#ffcc4d0d}.pill.warn::before{opacity:1;animation:pulse 1.4s infinite}
+.pill.hi{color:var(--ink);font-family:var(--mono)}.pill.hi::before{display:none}
+@keyframes pulse{50%{opacity:.25}}
+.grow{flex:1}
+button.stop{font-weight:700;padding:7px 18px;border:0;border-radius:9px;background:linear-gradient(180deg,#ff5d6c,#e53848);color:#fff;cursor:pointer;box-shadow:0 6px 18px #e5384855,0 1px 0 #ffffff40 inset;display:flex;align-items:center;gap:8px;transition:transform .08s,filter .15s}
+button.stop:hover{filter:brightness(1.08)}button.stop:active{transform:translateY(1px)}
+button.stop kbd{background:#0002;color:#fff;border-color:#fff5}
+
+main{flex:1;display:flex;min-height:0}
+#wrap{flex:1;position:relative;min-width:0;background:radial-gradient(1200px 800px at 30% 20%,#141a26 0%,#0a0c10 60%)}
+canvas#cv{touch-action:none;width:100%;height:100%;display:block;cursor:grab}
+.float{position:absolute;background:rgba(18,21,28,.78);border:1px solid var(--line2);border-radius:12px;backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);box-shadow:var(--shadow)}
+
+.btn{padding:5px 11px;border:1px solid var(--line2);background:#ffffff08;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .08s;line-height:1.35}
+.btn:hover{background:#ffffff12;border-color:#ffffff26}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+.btn.on{background:#6d8bff22;border-color:#6d8bff88;color:#c7d2ff}
+.btn.pri{background:linear-gradient(180deg,#7b97ff,#5d7cf5);border-color:#7b97ff;color:#fff;font-weight:600;box-shadow:0 4px 14px #6d8bff44}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.goon{background:#ffb54722;border-color:#ffb547aa;color:#ffd48a}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}.btn.ghost:hover{color:var(--ink);background:#ffffff0d}
+.btn.sm{padding:3px 8px;font-size:12px;border-radius:7px}
+.btn.icon{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+input,select{font:inherit;min-width:0;padding:6px 9px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);background:#0b0e14;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px #6d8bff2a}
+input[type=number]{font-family:var(--mono)}
+input[type=checkbox]{accent-color:var(--acc)}
+.seg{display:inline-flex;padding:2px;border:1px solid var(--line2);border-radius:9px;background:#0b0e14;gap:2px;vertical-align:middle}
+.seg button{border:0;background:none;color:var(--mute);padding:3px 11px;border-radius:7px;cursor:pointer;font-size:12px;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#6d8bff2e;color:#d3dbff;box-shadow:0 0 0 1px #6d8bff55 inset}
+
+#tools{left:12px;top:12px;display:flex;gap:4px;flex-wrap:wrap;padding:5px;max-width:calc(100% - 24px)}
+#tools .sep{width:1px;background:var(--line2);margin:3px 2px}
+#zoom{right:12px;bottom:12px;display:flex;flex-direction:column;gap:4px;padding:5px}
+#hud{left:12px;bottom:12px;padding:6px 12px;font:12px var(--mono);color:var(--mute);max-width:calc(100% - 90px)}
+#hud b{color:var(--ink);font-weight:600}
+#modeTip{left:50%;top:62px;transform:translateX(-50%);padding:8px 16px;color:var(--go);font-weight:600;display:none;white-space:nowrap}
+#shotPop{left:12px;bottom:52px;width:360px;padding:10px}
+#shotImg{width:100%;border-radius:8px;display:block;background:#000;aspect-ratio:4/3;object-fit:contain}
+#shotInfo{font:12px var(--mono);color:var(--mute);margin:8px 0;white-space:pre}
+
+#insp{right:12px;top:12px;width:270px;padding:12px;display:none;animation:pop .18s ease-out}
+#insp.show{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+#insp .t{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+#insp .t b{font-size:16px;letter-spacing:.3px}
+#insp .t span{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#insp .xy{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;font-size:12px;color:var(--mute)}
+#insp .xy input{padding:4px 7px;width:100%}
+#insp .xy .d{font:12px var(--mono);min-width:56px;text-align:right}
+.d.chg{color:var(--warn)}
+.nudge{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,30px);gap:4px}
+.nudge button{border:1px solid var(--line2);background:#ffffff08;border-radius:8px;cursor:pointer;font-size:13px;transition:background .12s}
+.nudge button:hover{background:#ffffff16}.nudge button:active{background:#6d8bff33}
+.nudge .c{background:none;border-style:dashed;color:var(--dim);font-size:10px;cursor:default}
+.inspRow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.rotbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;flex:1}
+.mini{font-size:11px;color:var(--dim)}
+
+aside{width:440px;max-width:52vw;min-width:0;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;padding:8px;font-weight:600;cursor:pointer;color:var(--mute);border-radius:9px;transition:background .15s,color .15s}
+.tabs button:hover{color:var(--ink);background:#ffffff08}
+.tabs button.on{color:var(--ink);background:#ffffff0f;box-shadow:0 0 0 1px var(--line2) inset}
+.pane{flex:1;overflow:auto;min-height:0;display:none;flex-direction:column}
+.pane.on{display:flex;animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.card{padding:12px 14px;border-bottom:1px solid var(--line)}
+.card h4{margin:0 0 10px;font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.4px;display:flex;align-items:center;gap:8px;text-transform:none}
+.card h4 .r{margin-left:auto;font-weight:400}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.msg{font-size:12px;color:var(--mute);margin-top:8px;min-height:1.2em;transition:color .2s}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.warn{color:var(--warn)}
+.hint{font-size:12px;color:var(--mute);line-height:1.9}
+
+#camBox{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 0 0 1px var(--line2);transition:box-shadow .2s}
+#camBox.flash{box-shadow:0 0 0 3px var(--ok)}
+#camBox{cursor:zoom-in}
+#camBox.big{position:fixed;inset:0;z-index:9999;border-radius:0;aspect-ratio:auto;cursor:zoom-out;box-shadow:none;animation:camIn .18s ease-out}
+#camBox.big #camTag{font-size:15px;left:16px;top:14px;padding:4px 12px}
+#camBox .camHint{position:absolute;right:12px;bottom:10px;padding:3px 10px;border-radius:6px;background:#000a;color:#fffc;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none}
+#camBox.big .camHint{opacity:1}
+@keyframes camIn{from{opacity:.4;transform:scale(.96)}to{opacity:1;transform:none}}
+#camImg{width:100%;height:100%;object-fit:contain;display:block}
+#camErr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px;text-align:center;padding:10px}
+#camTag{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:6px;background:#000a;font:11px var(--mono);color:#fff}
+
+.pad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,44px);gap:6px}
+.pad button{font:600 13px var(--mono);border:1px solid var(--line2);background:#ffffff08;border-radius:10px;cursor:pointer;user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:background .1s,border-color .1s,transform .06s}
+.pad button small{font:400 10px system-ui;color:var(--mute)}
+.pad button:hover{background:#ffffff12}
+.pad button.down{background:#ffb54733;border-color:var(--go);color:#ffd48a;transform:scale(.96)}
+
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);font-weight:600;color:var(--dim);font-size:11px;letter-spacing:.4px;z-index:1}
+tr[data-i]{cursor:pointer;transition:background .12s}tr[data-i]:hover td{background:#ffffff06}
+tr.sel td{background:#2ee6b812 !important}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--sel)}
+tr.cur td:first-child{color:var(--bad) !important;font-weight:700}
+tr.chg td{background:#ffcc4d0c}tr.dimrow td{color:var(--dim)}
+td.n{font-weight:700}td.d{white-space:normal;max-width:170px;color:var(--mute)}td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+td.dlt{font:11px var(--mono);color:var(--warn);text-align:right}
+td.go{text-align:right}td.go .btn{padding:2px 10px}
+#qwrap{flex:1;min-height:120px;overflow:auto}
+
+#editBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#edit{border-top:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--bg2)}
+#edit label{display:flex;flex-direction:column;font-size:11px;color:var(--mute);gap:3px}
+#edit .wide{grid-column:span 2}#edit .full{grid-column:span 4}#edit .row{grid-column:span 4}
+
+.scbox canvas{width:100%;height:120px;display:block;cursor:crosshair}
+.sclg{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mute)}
+.sclg i{width:14px;height:2px;border-radius:1px;display:inline-block}
+#scInfo{font-weight:400;color:var(--dim)}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;padding:9px 16px;border-radius:10px;background:#1f2430f2;border:1px solid var(--line2);box-shadow:var(--shadow);transition:opacity .2s,transform .2s;z-index:50;font-size:13px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i>15号车 <small>上位机</small></div>
+  <span id="ros" class="pill">ROS</span>
+  <span id="navst" class="pill">导航 未启动</span>
+  <span id="pose" class="pill hi">位置 —</span>
+  <span id="speed" class="pill">速度 —</span>
+  <span id="prog" class="pill warn" hidden>巡检 —</span>
+  <span id="drafttag" class="pill warn" hidden>草稿未应用</span>
+  <span class="grow"></span>
+  <button class="stop" id="bHalt" title="立即停车">■ 停车 <kbd>Esc</kbd></button>
+</header>
+<main>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="tools" class="float">
+      <button class="btn sm" id="bFollow">跟随车</button>
+      <button class="btn sm" id="bRot" title="上位机和比赛示意图方向相差180°">旋转180°</button>
+      <span class="sep"></span>
+      <button class="btn sm" id="bShowA">A线</button>
+      <button class="btn sm" id="bShowB">B线</button>
+      <span class="sep"></span>
+      <button class="btn sm" id="bScan">雷达</button>
+      <button class="btn sm" id="bTrace" title="最近一次巡检实际走过的路线">上次轨迹</button>
+      <button class="btn sm" id="bShots" title="每张照片拍摄时车的位置和朝向；点一下看照片">拍摄点</button>
+      <select id="shotDay" title="显示哪天的拍摄点" style="padding:3px 6px;font-size:12px"><option value="">今天</option><option value="all">全部</option></select>
+    </div>
+    <div id="zoom" class="float">
+      <button class="btn icon ghost" id="bZin" title="放大">＋</button>
+      <button class="btn icon ghost" id="bZout" title="缩小">－</button>
+      <button class="btn icon ghost" id="bFit" title="全图">⤢</button>
+    </div>
+
+    <div id="insp" class="float">
+      <div class="t"><b id="iN">A1</b><span id="iTask"></span></div>
+      <div class="xy">
+        <span>x</span><input id="iX" type="number" step="0.005"><span class="d" id="iDx">—</span>
+        <span>y</span><input id="iY" type="number" step="0.005"><span class="d" id="iDy">—</span>
+        <span>朝向</span><input id="iYaw" type="number" step="1"><span class="d" id="iDyaw">—</span>
+      </div>
+      <div class="inspRow">
+        <div class="nudge" id="nudge">
+          <span></span><button data-n="0,1" title="上">▲</button><span></span>
+          <button data-n="-1,0" title="左">◀</button><span class="c nudge-c" id="iStepTxt">1cm</span><button data-n="1,0" title="右">▶</button>
+          <span></span><button data-n="0,-1" title="下">▼</button><span></span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <span class="seg" id="iStep"><button data-s="0.005">5mm</button><button data-s="0.01" class="on">1cm</button><button data-s="0.05">5cm</button></span>
+          <div class="rotbtns">
+            <button class="btn sm" data-r="5" title="逆时针">⟲ 5°</button><button class="btn sm" data-r="-5" title="顺时针">⟳ 5°</button>
+            <button class="btn sm" data-r="1">⟲ 1°</button><button class="btn sm" data-r="-1">⟳ 1°</button>
+          </div>
+        </div>
+      </div>
+      <div class="inspRow" style="flex-wrap:wrap;gap:6px">
+        <button class="btn sm" id="iReset" title="把这个点（和同位置的点）恢复成正式路线的值">还原</button>
+        <button class="btn sm" id="iHere" title="把选中航点设为车当前定位">设为车位置</button>
+        <span class="grow"></span>
+        <button class="btn sm ghost" id="iUndo" title="撤销 Ctrl+Z">↶</button><button class="btn sm ghost" id="iRedo" title="重做 Ctrl+Y">↷</button>
+      </div>
+      <div class="mini" style="margin-top:8px">拖点 = 移动 · 拖箭头圆点 = 转朝向（Shift 吸附 15°）· 方向键 / Q E 微调</div>
+    </div>
+
+    <div id="shotPop" class="float" hidden>
+      <img id="shotImg" alt="">
+      <div id="shotInfo"></div>
+      <div class="row"><button class="btn goon sm" id="bShotGo">回到这里重拍</button><button class="btn sm" id="bShotPrev">◀</button><button class="btn sm" id="bShotNext">▶</button><button class="btn sm ghost" id="bShotClose" style="margin-left:auto">关闭</button></div>
+    </div>
+    <div id="modeTip" class="float"></div>
+    <div id="hud" class="float">鼠标 —</div>
+  </div>
+  <aside>
+    <div class="tabs"><button id="tDrive" class="on">驾驶 · 采集</button><button id="tEdit">航点编辑</button><button id="tScope">示波器</button></div>
+
+    <div id="pDrive" class="pane on">
+      <div class="card">
+        <h4><span class="seg"><button id="srcRgb" class="on">相机</button><button id="srcIr">红外</button></span> <span class="r" id="dsInfo"></span></h4>
+        <div id="camBox"><img id="camImg" alt=""><div id="camErr">相机连接中…</div><span id="camTag"></span><span class="camHint">双击或按 Esc 还原</span></div>
+        <div class="row" style="margin-top:10px">
+          <input id="camLabel" placeholder="标签，如 人偶_左斜（空=按航点任务）" style="flex:1">
+          <select id="camN"><option>1</option><option selected>3</option><option>5</option><option>10</option></select>
+          <button class="btn pri" id="bShot">拍照 <kbd style="color:#fff;border-color:#fff6;background:#0002">空格</kbd></button>
+        </div>
+        <div class="msg" id="camMsg"></div>
+      </div>
+
+      <div class="card">
+        <h4>导航与驾驶</h4>
+        <div class="row">
+          <button class="btn" id="bNavOn">启动导航</button>
+          <button class="btn" id="bNavOff">关闭导航</button>
+          <span class="grow"></span>
+          <button class="btn" id="bGoMode" title="在地图上按下=目标位置，按住拖动=车头朝向">点地图去这里</button>
+          <button class="btn" id="bInitMode" title="车被搬动后：在地图上点车实际位置，拖出车头朝向">设车位置</button>
+        </div>
+        <div class="msg" id="navMsg">导航未启动。启动前把车放在起点框、车头朝 +x；启动时车不会动。</div>
+        <div class="row" style="margin-top:12px;align-items:flex-start;gap:16px">
+          <div class="pad" id="pad">
+            <button data-k="q">Q<small>左转</small></button><button data-k="w">W<small>前进</small></button><button data-k="e">E<small>右转</small></button>
+            <button data-k="a">A<small>左移</small></button><button data-k="s">S<small>后退</small></button><button data-k="d">D<small>右移</small></button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="seg" id="spd"><button data-v="0" class="on">慢</button><button data-v="1">中</button><button data-v="2">快</button></div>
+            <div class="hint">键盘 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Q</kbd><kbd>E</kbd><br>按住 <kbd>Shift</kbd> 临时加速 · 松开即停</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding-bottom:8px">
+        <h4>航点 <span class="seg" style="margin-left:6px" id="qLine"><button data-l="A" class="on">A</button><button data-l="B">B</button></span>
+          <label style="font-weight:400;display:flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" id="qTask" checked>只看任务点</label>
+          <span class="r">点行=选中 · “去”=开过去</span></h4>
+      </div>
+      <div id="qwrap"></div>
+    </div>
+
+    <div id="pEdit" class="pane">
+      <div class="card" style="padding:10px 14px">
+        <div id="editBar">
+          <span class="seg" id="eLine"><button data-l="A" class="on">A 线</button><button data-l="B">B 线</button></span>
+          <label style="display:flex;gap:5px;align-items:center;cursor:pointer;color:var(--mute);font-size:12px"><input type="checkbox" id="eChg">只看改动</label>
+          <span class="grow"></span>
+          <button class="btn sm ghost" id="bUndo" title="撤销 Ctrl+Z">↶ 撤销</button>
+          <button class="btn sm ghost" id="bRedo" title="重做 Ctrl+Y">↷ 重做</button>
+        </div>
+      </div>
+      <div id="list" style="flex:1;overflow:auto"></div>
+      <div id="edit">
+        <label>编号<input id="fN" disabled></label>
+        <label>x (m)<input id="fX" type="number" step="0.005"></label>
+        <label>y (m)<input id="fY" type="number" step="0.005"></label>
+        <label>朝向 (°)<input id="fYaw" type="number" step="1"></label>
+        <label class="wide">任务<select id="fTask"></select></label>
+        <label class="wide">名称<input id="fName"></label>
+        <label class="full">备注（写给调车的说明）<input id="fNote"></label>
+        <div class="row">
+          <button class="btn sm" id="bUp">上移</button><button class="btn sm" id="bDown">下移</button>
+          <button class="btn sm" id="bIns">后面插入</button><button class="btn sm" id="bDel">删除</button>
+          <button class="btn sm" id="bHere" title="把选中航点设为车当前定位">设为车当前位置</button>
+        </div>
+        <div class="row">
+          <button class="btn pri" id="bSave">保存草稿 <kbd style="color:#fff;border-color:#fff6;background:#0002">Ctrl S</kbd></button>
+          <button class="btn" id="bDrop">放弃草稿，回到正式路线</button>
+        </div>
+        <div class="msg" id="msg" style="grid-column:span 4"></div>
+      </div>
+    </div>
+
+    <div id="pScope" class="pane">
+      <div class="card">
+        <h4>底盘示波器 <span class="r" id="scInfo" style="margin-left:auto;font-family:var(--mono)"></span></h4>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <span class="seg" id="scWin"><button data-w="5">5 s</button><button data-w="10" class="on">10 s</button><button data-w="30">30 s</button></span>
+          <button class="btn sm" id="scPause">暂停</button>
+          <span class="sclg"><i style="background:var(--mute)"></i>指令 cmd_vel</span>
+          <span class="sclg"><i style="background:var(--acc)"></i>底盘反馈</span>
+          <span class="sclg"><i style="background:var(--b)"></i>IMU 角速度</span>
+        </div>
+      </div>
+      <div class="card scbox"><h4>前后 vx <span class="r" id="scv0"></span></h4><canvas id="sc0"></canvas></div>
+      <div class="card scbox"><h4>横移 vy <span class="r" id="scv1"></span></h4><canvas id="sc1"></canvas></div>
+      <div class="card scbox"><h4>转向 ωz <span class="r" id="scv2"></span></h4><canvas id="sc2"></canvas></div>
+      <div class="card scbox"><h4>合速度 |v| <span class="r" id="scv3"></span></h4><canvas id="sc3"></canvas></div>
+      <div class="card hint">反馈来自底盘编码器（约 20 Hz），指令是 /cmd_vel 最新值（0.5 s 内没有新指令就当 0）。鼠标移到曲线上看当时的数值。</div>
+    </div>
+  </aside>
+</main>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const store={get(k,d){try{const v=localStorage.getItem('st15_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('st15_'+k,JSON.stringify(v))}catch(e){}}};
+let meta=null,img=new Image(),mapLayer=null,routes={A:{formal:[],draft:null},B:{formal:[],draft:null}},work={A:[],B:[]},live={};
+let line=store.get('line','A'),sel=null,rot=store.get('rot',false),follow=false,show={A:store.get('showA',true),B:store.get('showB',false)},showScan=true;
+let tab='drive',lastTrace=null,showTrace=false,view={cx:1.7,cy:1.7,s:150},trail=[],mouseW=null,dirty={A:false,B:false};
+let disp=null,anim=null,nudgeStep=store.get('nstep',0.01);
+const COLOR={A:'#5b9dff',B:'#ffb547'};
+const deg=r=>r*180/Math.PI,rad=d=>d*Math.PI/180,f2=v=>(+v).toFixed(2),f3=v=>(+v).toFixed(3),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const navOn=()=>live.nav&&(live.nav.phase==='idle'||live.nav.phase==='moving');
+let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1800)}
+
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
+function k(){return rot?-1:1}
+function w2s(x,y){const r=cv.getBoundingClientRect();return[r.width/2+view.s*k()*(x-view.cx),r.height/2-view.s*k()*(y-view.cy)]}
+function s2w(sx,sy){const r=cv.getBoundingClientRect();return[view.cx+(sx-r.width/2)/(view.s*k()),view.cy-(sy-r.height/2)/(view.s*k())]}
+function pts(l){return work[l||line]}
+const ease=t=>1-Math.pow(1-t,3);
+function animateView(cx,cy,s,dur){anim={from:{...view},to:{cx,cy,s:s||view.s},t0:performance.now(),dur:dur||320};draw()}
+function fit(){const all=[...(show.A?work.A:[]),...(show.B?work.B:[])];if(!all.length)return;
+  const xs=all.map(p=>p.x),ys=all.map(p=>p.y),r=cv.getBoundingClientRect();
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  animateView((x0+x1)/2,(y0+y1)/2,Math.min(r.width/(x1-x0+1.2),r.height/(y1-y0+1.2)))}
+function zoomBy(f){const r=cv.getBoundingClientRect();animateView(view.cx,view.cy,Math.max(20,Math.min(3000,view.s*f)),220)}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(frame)}
+function frame(now){raf=0;let again=false;
+  if(anim){const t=Math.min(1,(now-anim.t0)/anim.dur),e=ease(t);for(const q of['cx','cy','s'])view[q]=anim.from[q]+(anim.to[q]-anim.from[q])*e;if(t<1)again=true;else anim=null}
+  const p=live.pose;
+  if(p){if(!disp)disp=[...p];else{const a=.22;disp[0]+=(p[0]-disp[0])*a;disp[1]+=(p[1]-disp[1])*a;disp[2]+=wrap(p[2]-disp[2])*a;
+      if(Math.hypot(p[0]-disp[0],p[1]-disp[1])>.0005||Math.abs(wrap(p[2]-disp[2]))>.002)again=true}
+    if(follow&&!anim&&!drag){view.cx+=(disp[0]-view.cx)*.2;view.cy+=(disp[1]-view.cy)*.2;if(Math.hypot(disp[0]-view.cx,disp[1]-view.cy)>.001)again=true}}
+  paint();if(again)draw()}
+
+function buildMapLayer(){const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);
+  try{const d=g.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i];
+      if(v<100){a[i]=176;a[i+1]=190;a[i+2]=222;a[i+3]=235}else if(v>240){a[i]=19;a[i+1]=23;a[i+2]=32;a[i+3]=255}else{a[i+3]=0}}
+    g.putImageData(d,0,0)}catch(e){}
+  mapLayer=c;draw()}
+function paint(){
+  const d=devicePixelRatio||1,r=cv.getBoundingClientRect();ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,r.width,r.height);
+  if(meta&&mapLayer){const m=meta.map,s=view.s*k()*m.resolution,ex=r.width/2-view.s*k()*view.cx,ey=r.height/2+view.s*k()*view.cy;
+    ctx.save();ctx.setTransform(d*s,0,0,d*s,d*(view.s*k()*m.x_min+ex),d*(-view.s*k()*m.y_max+ey));ctx.imageSmoothingEnabled=view.s<300;ctx.drawImage(mapLayer,0,0);ctx.restore()}
+  grid(r);
+  if(showTrace&&lastTrace)drawTrace();
+  if(showScan&&live.scan){ctx.fillStyle='#ff5d6ccc';for(const[p,q]of live.scan){const[a,b]=w2s(p,q);ctx.fillRect(a-1.25,b-1.25,2.5,2.5)}}
+  for(const l of['A','B'])if(show[l]&&l!==line)drawRoute(l,.28);
+  if(show[line]){if(tab==='edit')drawGhosts();drawRoute(line,1)}
+  if(showShots)drawShots();
+  drawCar();drawNav();
+  if(tab==='edit')drawHandle();
+}
+function drawShots(){ctx.save();const n=shots.length;
+  shots.forEach((s,i)=>{const p=s.pose,[a,b]=w2s(p[0],p[1]),[c,e]=w2s(p[0]+Math.cos(p[2])*.12,p[1]+Math.sin(p[2])*.12),cur=i===shotSel;
+    ctx.globalAlpha=cur?1:.3+.5*(i+1)/n;ctx.strokeStyle=cur?'#fff':'#3bc9db';ctx.fillStyle=cur?'#fff':'#3bc9db';ctx.lineWidth=cur?2.5:1.5;
+    ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,e);ctx.stroke();ctx.beginPath();ctx.arc(a,b,cur?5:2.5,0,7);ctx.fill()});
+  ctx.restore()}
+function drawTrace(){const P=lastTrace.points;if(!P||P.length<2)return;ctx.save();ctx.strokeStyle='#ffcc4d88';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();P.forEach((p,i)=>{const[a,b]=w2s(p[0],p[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke();ctx.restore()}
+function grid(r){ctx.save();ctx.lineWidth=1;ctx.font='10px '+getComputedStyle(document.body).getPropertyValue('--mono');
+  const[a,b]=s2w(0,0),[c,e]=s2w(r.width,r.height),step=view.s>400?.1:view.s>140?.5:1;
+  const x0=Math.floor(Math.min(a,c)/step)*step,x1=Math.max(a,c),y0=Math.floor(Math.min(b,e)/step)*step,y1=Math.max(b,e);
+  for(let x=x0;x<=x1;x+=step){const[p]=w2s(x,0),major=Math.abs(x/.5-Math.round(x/.5))<1e-6;ctx.strokeStyle=major?'#ffffff12':'#ffffff07';ctx.beginPath();ctx.moveTo(Math.round(p)+.5,0);ctx.lineTo(Math.round(p)+.5,r.height);ctx.stroke();if(major){ctx.fillStyle='#ffffff40';ctx.fillText(x.toFixed(1),p+3,r.height-6)}}
+  for(let y=y0;y<=y1;y+=step){const[,q]=w2s(0,y),major=Math.abs(y/.5-Math.round(y/.5))<1e-6;ctx.strokeStyle=major?'#ffffff12':'#ffffff07';ctx.beginPath();ctx.moveTo(0,Math.round(q)+.5);ctx.lineTo(r.width,Math.round(q)+.5);ctx.stroke();if(major){ctx.fillStyle='#ffffff40';ctx.fillText(y.toFixed(1),r.width-30,q-3)}}
+  const[o1,o2]=w2s(0,0),[ax,ay]=w2s(.3,0),[bx,by]=w2s(0,.3);ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.strokeStyle='#ff5d6c';ctx.beginPath();ctx.moveTo(o1,o2);ctx.lineTo(ax,ay);ctx.stroke();
+  ctx.strokeStyle='#3ddc97';ctx.beginPath();ctx.moveTo(o1,o2);ctx.lineTo(bx,by);ctx.stroke();ctx.restore()}
+function groups(l){const g=new Map();for(const p of pts(l)){const key=Math.round(p.x*100)+','+Math.round(p.y*100);if(!g.has(key))g.set(key,[]);g.get(key).push(p)}return[...g.values()]}
+function curGoal(){const p=live.progress;return p&&p.goal&&p.age<600?p:null}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function arrowLen(){return Math.max(20,view.s*.12)}
+function drawRoute(l,alpha){const P=pts(l);if(!P.length)return;ctx.save();ctx.globalAlpha=alpha;const col=COLOR[l];
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.strokeStyle=col+'33';ctx.lineWidth=6;ctx.beginPath();P.forEach((p,i)=>{const[a,b]=w2s(p.x,p.y);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke();
+  ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.stroke();ctx.setLineDash([]);
+  const cg=curGoal(),curLine=live.progress&&/_b/.test(live.progress.log)?'B':'A';
+  for(const g of groups(l)){const p0=g[0],[a,b]=w2s(p0.x,p0.y);
+    for(const p of g){const L=arrowLen(),[c,e]=w2s(p.x+Math.cos(p.yaw)*L/view.s,p.y+Math.sin(p.yaw)*L/view.s),isS=l===line&&sel===p.index-1;
+      ctx.strokeStyle=isS?'#2ee6b8':col;ctx.lineWidth=isS?2.5:2;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,e);ctx.stroke();
+      const h=Math.atan2(e-b,c-a);ctx.beginPath();ctx.moveTo(c,e);ctx.lineTo(c-7*Math.cos(h-.4),e-7*Math.sin(h-.4));ctx.lineTo(c-7*Math.cos(h+.4),e-7*Math.sin(h+.4));ctx.closePath();ctx.fillStyle=ctx.strokeStyle;ctx.fill()}
+    const isSel=l===line&&g.some(p=>p.index-1===sel),isCur=cg&&curLine===l&&g.some(p=>p.index===cg.goal),task=g.some(p=>p.task);
+    const R=isSel?9:task?7:4;
+    if(isSel||isCur){ctx.beginPath();ctx.arc(a,b,R+6,0,7);ctx.fillStyle=(isCur?'#ff5d6c':'#2ee6b8')+'26';ctx.fill()}
+    ctx.beginPath();ctx.arc(a,b,R,0,7);ctx.fillStyle=isCur?'#ff5d6c':isSel?'#2ee6b8':task?col:'#566079';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#0a0c10';ctx.stroke();
+    if(task||isSel){const label=g.map(p=>l+p.index).join('·');ctx.font='600 12px system-ui,"Microsoft YaHei"';const w=ctx.measureText(label).width;
+      roundRect(a+10,b-22,w+12,19,6);ctx.fillStyle='#0a0c10d8';ctx.fill();ctx.strokeStyle='#ffffff14';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=isCur?'#ff5d6c':isSel?'#2ee6b8':col;ctx.fillText(label,a+16,b-8)}}
+  ctx.restore()}
+function formalOf(p){const F=routes[line].formal;return p&&p._fid!==undefined?F[p._fid]:null}
+function drawGhosts(){ctx.save();const seen=new Set();
+  for(const p of pts()){const f=formalOf(p);if(!f)continue;const dx=p.x-f.x,dy=p.y-f.y;if(Math.hypot(dx,dy)<1e-4)continue;const key=f3(f.x)+','+f3(f.y);if(seen.has(key))continue;seen.add(key);
+    const[a,b]=w2s(f.x,f.y),[c,e]=w2s(p.x,p.y);ctx.strokeStyle='#ffcc4d99';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,e);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(a,b,6,0,7);ctx.strokeStyle='#ffcc4dcc';ctx.lineWidth=1.5;ctx.stroke()}
+  ctx.restore()}
+function handlePos(){const p=pts()[sel];if(!p)return null;const L=arrowLen();return w2s(p.x+Math.cos(p.yaw)*L/view.s,p.y+Math.sin(p.yaw)*L/view.s)}
+function drawHandle(){const p=pts()[sel];if(!p||!show[line])return;const h=handlePos();ctx.save();
+  ctx.beginPath();ctx.arc(h[0],h[1],6,0,7);ctx.fillStyle='#0a0c10';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#2ee6b8';ctx.stroke();
+  if(drag&&(drag.p||drag.rot)){const f=formalOf(p),[a,b]=w2s(p.x,p.y);let t=drag.rot?`${Math.round(deg(p.yaw))}°`:`x ${f3(p.x)}  y ${f3(p.y)}`;
+    if(f){t+=drag.rot?`  Δ ${(deg(wrap(p.yaw-f.yaw))).toFixed(0)}°`:`  Δ ${(Math.hypot(p.x-f.x,p.y-f.y)*100).toFixed(1)} cm`}
+    ctx.font='600 12px '+getComputedStyle(document.body).getPropertyValue('--mono');const w=ctx.measureText(t).width;roundRect(a+14,b+12,w+14,22,7);ctx.fillStyle='#12151cee';ctx.fill();ctx.strokeStyle='#2ee6b866';ctx.stroke();ctx.fillStyle='#e9ecf3';ctx.fillText(t,a+21,b+27)}
+  ctx.restore()}
+function drawCar(){const p=disp;if(!p)return;
+  ctx.save();ctx.strokeStyle='#a78bfa66';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();trail.forEach((t,i)=>{const[a,b]=w2s(...t);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke();
+  const c=Math.cos(p[2]),s=Math.sin(p[2]),L=.165,R=.146,W=.141;
+  const poly=[[L,W],[L,-W],[-R,-W],[-R,W]].map(([u,v])=>w2s(p[0]+c*u-s*v,p[1]+s*u+c*v));
+  ctx.beginPath();poly.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle='#a78bfa33';ctx.fill();ctx.strokeStyle='#c4b5fd';ctx.lineWidth=2;ctx.stroke();
+  const fr=[[L,W],[L,-W]].map(([u,v])=>w2s(p[0]+c*u-s*v,p[1]+s*u+c*v));ctx.strokeStyle='#ede9fe';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(...fr[0]);ctx.lineTo(...fr[1]);ctx.stroke();
+  const[a,b]=w2s(p[0],p[1]),[e,f]=w2s(p[0]+c*.25,p[1]+s*.25);ctx.lineWidth=2;ctx.strokeStyle='#c4b5fd';ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(e,f);ctx.stroke();ctx.beginPath();ctx.arc(a,b,3,0,7);ctx.fillStyle='#ede9fe';ctx.fill();
+  if(live.amcl_std){const r=Math.max(live.amcl_std[0],live.amcl_std[1])*view.s;if(r>4){ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.strokeStyle='#a78bfa55';ctx.lineWidth=1;ctx.stroke()}}
+  ctx.restore()}
+function arrow(x,y,yaw,col,dash){const[a,b]=w2s(x,y),[c,e]=w2s(x+Math.cos(yaw)*.3,y+Math.sin(yaw)*.3);ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.lineCap='round';if(dash)ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.arc(a,b,9,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,e);ctx.stroke();ctx.setLineDash([]);const h=Math.atan2(e-b,c-a);
+  ctx.beginPath();ctx.moveTo(c,e);ctx.lineTo(c-10*Math.cos(h-.45),e-10*Math.sin(h-.45));ctx.lineTo(c-10*Math.cos(h+.45),e-10*Math.sin(h+.45));ctx.closePath();ctx.fill();ctx.restore()}
+function drawNav(){const n=live.nav;if(n&&n.target&&n.phase==='moving')arrow(n.target[0],n.target[1],n.target[2],'#ffb547');
+  if(aim)arrow(aim.x,aim.y,aimYaw(),goMode==='init'?'#a78bfa':'#ffb547',true)}
+
+const EN=[[/^Traffic light (\d) - stop before crosswalk$/,'第$1个红绿灯'],[/^Parking space (\d) - plate OCR$/,'$1号车位车牌'],[/^Building (\w) - fire inspection$/,'$1楼火灾'],[/^Bike parking - panorama$/,'停车区电动车']];
+function nameOf(p){const t=meta?meta.tasks[p.task]:p.task;let n=p.name||'';for(const[a,b]of EN)n=n.replace(a,b);n=n.replace(/^(Second intersection|First intersection|Straight section) - 检测点1$/,'').replace(/^Second intersection$|^Straight section$/,'');return n&&n!==t?n:''}
+function dist(p){const c=live.pose;return c?Math.hypot(p.x-c[0],p.y-c[1]):null}
+function changed(p){const f=formalOf(p);return !f||Math.abs(f.x-p.x)>1e-4||Math.abs(f.y-p.y)>1e-4||Math.abs(wrap(f.yaw-p.yaw))>1e-4||f.task!==p.task}
+function deltaTxt(p){const f=formalOf(p);if(!f)return'新';const d=Math.hypot(p.x-f.x,p.y-f.y)*100,a=deg(wrap(p.yaw-f.yaw));let t=[];if(d>=.05)t.push(d.toFixed(1)+'cm');if(Math.abs(a)>=.5)t.push((a>0?'+':'')+a.toFixed(0)+'°');return t.join(' ')}
+let qSig='';
+function renderQuick(){const P=pts(line),onlyTask=$('qTask').checked,cg=curGoal();
+  const rows=P.map((p,i)=>({p,i})).filter(o=>!onlyTask||o.p.task||o.i===sel);
+  const sig=line+onlyTask+sel+rows.length+(navOn()?1:0)+(cg?cg.goal:'');
+  if(sig!==qSig){qSig=sig;let h='<table><tr><th>点</th><th>任务</th><th>说明</th><th style="text-align:right">距车</th><th></th></tr>';
+    for(const{p,i}of rows)h+=`<tr data-i="${i}" class="${i===sel?'sel':''} ${cg&&cg.goal===p.index?'cur':''} ${p.task?'':'dimrow'}"><td class="n" style="color:${COLOR[line]}">${line}${p.index}</td><td>${meta?meta.tasks[p.task]:p.task}</td><td class="d">${nameOf(p)}</td><td class="num" data-d="${i}">—</td><td class="go"><button class="btn sm" data-go="${i}" ${navOn()?'':'disabled'}>去</button></td></tr>`;
+    if(!P.length)h+=`<tr><td colspan="5" style="color:var(--mute);padding:14px">${line} 线还没有正式路线</td></tr>`;
+    $('qwrap').innerHTML=h+'</table>';
+    $('qwrap').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=e=>{if(e.target.dataset.go!==undefined)return;select(+tr.dataset.i,true)});
+    $('qwrap').querySelectorAll('button[data-go]').forEach(b=>b.onclick=()=>{const p=P[+b.dataset.go];select(+b.dataset.go,false);sendGoal('goto',p.x,p.y,p.yaw,line+p.index)})}
+  $('qwrap').querySelectorAll('td[data-d]').forEach(td=>{const d=dist(P[+td.dataset.d]);td.textContent=d===null?'—':d<1?Math.round(d*100)+' cm':f2(d)+' m';td.style.color=d!==null&&d<.15?'var(--ok)':''})}
+function renderList(){const P=pts(line),cg=curGoal(),onlyChg=$('eChg').checked;
+  let h='<table><tr><th>编号</th><th>任务</th><th>说明</th><th style="text-align:right">x</th><th style="text-align:right">y</th><th style="text-align:right">朝向°</th><th style="text-align:right">改动</th></tr>';
+  P.forEach((p,i)=>{const chg=changed(p);if(onlyChg&&!chg&&i!==sel)return;
+    h+=`<tr data-i="${i}" class="${i===sel?'sel':''} ${cg&&cg.goal===p.index?'cur':''} ${chg?'chg':''}" title="${(p.name||'')+(p.note?' | '+p.note:'')}"><td class="n" style="color:${COLOR[line]}">${line}${p.index}</td><td>${meta?meta.tasks[p.task]:p.task}</td><td class="d">${nameOf(p)}${p.note?' ✎':''}</td><td class="num">${f3(p.x)}</td><td class="num">${f3(p.y)}</td><td class="num">${Math.round(deg(p.yaw))}</td><td class="dlt">${chg?deltaTxt(p):''}</td></tr>`});
+  if(!P.length)h+=`<tr><td colspan="7" style="color:var(--mute);padding:14px">${line} 线车上还没有正式路线。点“后面插入”开始加点。</td></tr>`;
+  $('list').innerHTML=h+'</table>';
+  $('list').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>select(+tr.dataset.i,true));
+  $('drafttag').hidden=!(routes.A.draft||routes.B.draft||dirty.A||dirty.B);
+  $('drafttag').textContent='草稿 '+['A','B'].filter(l=>routes[l].draft||dirty[l]).join('、')+(dirty.A||dirty.B?' · 未保存':' · 已保存，等应用');
+  qSig='';renderQuick();renderInsp()}
+function renderInsp(){const p=pts()[sel],box=$('insp');const on=tab==='edit'&&p&&show[line];box.classList.toggle('show',!!on);if(!on)return;
+  const g=pts().filter(q=>Math.abs(q.x-p.x)<.005&&Math.abs(q.y-p.y)<.005);
+  $('iN').textContent=g.map(q=>line+q.index).join(' · ');$('iN').style.color=COLOR[line];$('iTask').textContent=(meta?meta.tasks[p.task]:'')+(nameOf(p)?' · '+nameOf(p):'');
+  const act=document.activeElement;
+  if(act!==$('iX'))$('iX').value=f3(p.x);if(act!==$('iY'))$('iY').value=f3(p.y);if(act!==$('iYaw'))$('iYaw').value=Math.round(deg(p.yaw));
+  const f=formalOf(p),dd=(v,u,dig)=>{const e=Math.abs(v)<(u==='°'?.5:.0005);return[(e?'±0':(v>0?'+':'')+(u==='cm'?(v*100).toFixed(dig):v.toFixed(dig)))+' '+u,!e]};
+  for(const[id,v,u,dig]of[['iDx',f?p.x-f.x:null,'cm',1],['iDy',f?p.y-f.y:null,'cm',1],['iDyaw',f?deg(wrap(p.yaw-f.yaw)):null,'°',0]]){const el=$(id);if(v===null){el.textContent='新点';el.className='d chg';continue}const[t,c]=dd(v,u,dig);el.textContent=t;el.className='d'+(c?' chg':'')}
+  $('iReset').disabled=!f||!changed(p);$('iHere').disabled=!live.pose;$('iUndo').disabled=$('bUndo').disabled=!hist.length;$('iRedo').disabled=$('bRedo').disabled=!fut.length}
+function select(i,center){sel=i;const p=pts()[i];if(p){$('fN').value=line+p.index;$('fX').value=f3(p.x);$('fY').value=f3(p.y);$('fYaw').value=Math.round(deg(p.yaw));$('fTask').value=p.task;$('fName').value=p.name||'';$('fNote').value=p.note||'';
+  if(center){follow=false;$('bFollow').classList.remove('on');animateView(p.x,p.y,Math.max(view.s,tab==='edit'?260:view.s))}}renderList();draw();
+  for(const id of['list','qwrap']){const tr=$(id).querySelector('tr.sel');if(tr)tr.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function renumber(){pts().forEach((p,i)=>p.index=i+1)}
+function touch(){dirty[line]=true;renumber();renderList();draw()}
+function setLine(l){line=l;store.set('line',l);for(const s of['qLine','eLine'])$(s).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  if(!show[l]){show[l]=true;$('bShow'+l).classList.add('on')}sel=null;hist=[];fut=[];renderList();draw()}
+for(const s of['qLine','eLine'])$(s).querySelectorAll('button').forEach(b=>b.onclick=()=>setLine(b.dataset.l));
+$('qTask').onchange=()=>{qSig='';renderQuick()};$('eChg').onchange=renderList;
+
+let hist=[],fut=[],lastPush={k:'',t:0};
+const snap=()=>JSON.stringify({line,sel,pts:work[line]});
+function pushHist(kind){const now=Date.now();if(kind&&kind===lastPush.k&&now-lastPush.t<700){lastPush.t=now;return}lastPush={k:kind||'',t:now};hist.push(snap());if(hist.length>200)hist.shift();fut=[]}
+function restore(s){const o=JSON.parse(s);if(o.line!==line)return;work[line]=o.pts;sel=o.sel;dirty[line]=true;renumber();if(sel!==null&&pts()[sel])select(sel);else{renderList();draw()}}
+function undo(){if(!hist.length)return toast('没有可撤销的操作');fut.push(snap());restore(hist.pop());lastPush={k:'',t:0};toast('已撤销')}
+function redo(){if(!fut.length)return toast('没有可重做的操作');hist.push(snap());restore(fut.pop());toast('已重做')}
+$('bUndo').onclick=$('iUndo').onclick=undo;$('bRedo').onclick=$('iRedo').onclick=redo;
+
+function sameSpot(p){return pts().filter(q=>q!==p&&Math.abs(q.x-p.x)<.005&&Math.abs(q.y-p.y)<.005)}
+function moveTo(p,x,y){const same=sameSpot(p);p.x=+f3(x);p.y=+f3(y);same.forEach(q=>{q.x=p.x;q.y=p.y})}
+function editField(){const p=pts()[sel];if(!p)return;pushHist();const same=sameSpot(p);p.x=+$('fX').value;p.y=+$('fY').value;same.forEach(q=>{q.x=p.x;q.y=p.y});p.yaw=rad(+$('fYaw').value);p.task=+$('fTask').value;p.name=$('fName').value;p.note=$('fNote').value;touch()}
+['fX','fY','fYaw','fTask','fName','fNote'].forEach(id=>$(id).onchange=editField);
+function inspField(){const p=pts()[sel];if(!p)return;pushHist();moveTo(p,+$('iX').value,+$('iY').value);p.yaw=rad(+$('iYaw').value);touch();select(sel)}
+['iX','iY','iYaw'].forEach(id=>{$(id).onchange=inspField;$(id).onkeydown=e=>{if(e.key==='Enter'){e.target.blur()}}});
+function nudge(dx,dy){const p=pts()[sel];if(!p)return;if(rot){dx=-dx;dy=-dy}pushHist('nudge');moveTo(p,p.x+dx,p.y+dy);touch();select(sel)}
+function turnBy(d){const p=pts()[sel];if(!p)return;pushHist('turn');p.yaw=rad(Math.round(deg(p.yaw))+d);touch();select(sel)}
+$('nudge').querySelectorAll('button').forEach(b=>{const[a,c]=b.dataset.n.split(',').map(Number);let t=0,iv=0;
+  b.onpointerdown=e=>{e.preventDefault();nudge(a*nudgeStep,c*nudgeStep);t=setTimeout(()=>iv=setInterval(()=>nudge(a*nudgeStep,c*nudgeStep),90),380)};
+  b.onpointerup=b.onpointerleave=()=>{clearTimeout(t);clearInterval(iv)}});
+$('insp').querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>turnBy(+b.dataset.r));
+function setStep(s){nudgeStep=s;store.set('nstep',s);$('iStep').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));$('iStepTxt').textContent=s<.01?(s*1000)+'mm':(s*100)+'cm'}
+$('iStep').querySelectorAll('button').forEach(b=>b.onclick=()=>setStep(+b.dataset.s));setStep(nudgeStep);
+$('iReset').onclick=()=>{const p=pts()[sel],f=formalOf(p);if(!f)return;pushHist();const same=sameSpot(p);p.x=f.x;p.y=f.y;p.yaw=f.yaw;p.task=f.task;same.forEach(q=>{const fq=formalOf(q);q.x=f.x;q.y=f.y;if(fq){q.yaw=fq.yaw}});touch();select(sel);toast('已还原为正式路线的位置')};
+$('bUp').onclick=()=>{const P=pts();if(sel>0){pushHist();[P[sel-1],P[sel]]=[P[sel],P[sel-1]];sel--;touch()}};
+$('bDown').onclick=()=>{const P=pts();if(sel!==null&&sel<P.length-1){pushHist();[P[sel+1],P[sel]]=[P[sel],P[sel+1]];sel++;touch()}};
+$('bIns').onclick=()=>{const P=pts(),b=P[sel]||P[P.length-1],src=live.pose?{x:live.pose[0],y:live.pose[1],yaw:live.pose[2]}:b||{x:view.cx,y:view.cy,yaw:0};pushHist();
+  const at=sel===null?P.length:sel+1;P.splice(at,0,{index:0,x:+f3(src.x),y:+f3(src.y),yaw:src.yaw,task:0,name:'',note:'新加点'});sel=at;touch();select(sel)};
+$('bDel').onclick=()=>{if(sel===null)return;const p=pts()[sel];if(!confirm('删除 '+line+p.index+'？'))return;pushHist();pts().splice(sel,1);sel=Math.min(sel,pts().length-1);touch();select(sel)};
+function setHere(){const p=pts()[sel];if(!p||!live.pose)return msg('没有车的实时定位');pushHist();moveTo(p,live.pose[0],live.pose[1]);p.yaw=live.pose[2];touch();select(sel)}
+$('bHere').onclick=$('iHere').onclick=setHere;
+async function saveDraft(){const body=pts().map(p=>{const o={};for(const[k,v]of Object.entries(p))if(k[0]!=='_')o[k]=v;return o});
+  const r=await fetch('/api/draft/'+line,{method:'POST',body:JSON.stringify(body)});if(r.ok){dirty[line]=false;await loadRoutes(false);msg(line+' 草稿已保存到车上 station/drafts/'+line+'.json。告诉 Claude “应用'+line+'草稿”才会写进正式路线。');toast(line+' 线草稿已保存')}}
+$('bSave').onclick=saveDraft;
+$('bDrop').onclick=async()=>{if(!confirm('放弃'+line+'线草稿？'))return;await fetch('/api/draft/'+line,{method:'DELETE'});dirty[line]=false;hist=[];fut=[];await loadRoutes(true);msg('已回到正式路线')};
+function msg(t){$('msg').textContent=t}
+
+function setTab(t){tab=t;for(const[k,id]of[['drive','Drive'],['edit','Edit'],['scope','Scope']]){$('t'+id).classList.toggle('on',t===k);$('p'+id).classList.toggle('on',t===k)}
+  camStream(t==='drive');if(t!=='drive'&&goMode)setGoMode(goMode);keys.clear();if(t==='scope')scopeDraw();renderInsp();draw()}
+$('tDrive').onclick=()=>setTab('drive');$('tEdit').onclick=()=>setTab('edit');$('tScope').onclick=()=>setTab('scope');
+
+const SC={rows:[],since:0,win:10,paused:false,hover:null,off:0};
+async function scopePoll(){
+  if(tab!=='scope'||SC.paused)return;
+  try{const r=await (await fetch('/api/scope?since='+SC.since)).json();
+    SC.off=Date.now()/1000-r.now;
+    if(r.rows.length){SC.rows.push(...r.rows);SC.since=r.rows[r.rows.length-1][0]}
+    const cut=r.now-31;while(SC.rows.length&&SC.rows[0][0]<cut)SC.rows.shift();
+    $('scInfo').textContent=r.rows.length||SC.rows.length?'':'没有底盘数据（导航没开？）';
+  }catch(e){$('scInfo').textContent='连接断开'}
+  scopeDraw()}
+function scopeDraw(){
+  if(tab!=='scope')return;
+  const cs=getComputedStyle(document.documentElement),C=n=>cs.getPropertyValue(n).trim();
+  const now=SC.paused&&SC.rows.length?SC.rows[SC.rows.length-1][0]:Date.now()/1000-SC.off,t0=now-SC.win;
+  const rows=SC.rows.filter(r=>r[0]>=t0);
+  const sp=r=>Math.hypot(r[1],r[2]),cp=r=>Math.hypot(r[4],r[5]);
+  const charts=[
+    [[['指令',C('--mute'),[4,3],r=>r[4]],['反馈',C('--acc'),[],r=>r[1]]],'m/s'],
+    [[['指令',C('--mute'),[4,3],r=>r[5]],['反馈',C('--acc'),[],r=>r[2]]],'m/s'],
+    [[['指令',C('--mute'),[4,3],r=>r[6]],['反馈',C('--acc'),[],r=>r[3]],['IMU',C('--b'),[],r=>r[7]]],'rad/s'],
+    [[['指令',C('--mute'),[4,3],cp],['反馈',C('--acc'),[],sp]],'m/s']];
+  charts.forEach(([series,unit],k)=>{
+    const cv=$('sc'+k),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+    if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+    const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+    let lo=0,hi=0;for(const r of rows)for(const s of series){const v=s[3](r);if(v!=null&&isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+    const span=Math.max(k===2?0.5:0.2,hi-lo);const pad=span*.12;lo-=pad;hi+=pad;if(hi-lo<span)hi=lo+span;
+    const L=40,R=6,T=6,B=16,X=t=>L+(t-t0)/SC.win*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+    g.font='10px '+C('--mono');g.fillStyle=C('--dim');g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;
+    const step=[.05,.1,.2,.25,.5,1,2].find(s=>(hi-lo)/s<=5)||1;
+    for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const y=Math.round(Y(v))+.5;g.globalAlpha=Math.abs(v)<1e-9?1:.5;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.globalAlpha=1;g.fillText(v.toFixed(step<.1?2:step<1?1:0),2,y+3)}
+    for(let s=Math.ceil(t0);s<=now;s+=SC.win>10?5:1){const x=Math.round(X(s))+.5;g.globalAlpha=.25;g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke();g.globalAlpha=1}
+    g.fillText('-'+SC.win+' s',L,H-3);g.fillText(unit,W-R-32,H-3);
+    for(const[,col,dash,fn]of series){g.strokeStyle=col;g.setLineDash(dash);g.lineWidth=2;g.lineJoin='round';g.beginPath();let on=false,prev=null;
+      for(const r of rows){const v=fn(r);if(v==null||!isFinite(v)||(prev&&r[0]-prev>.5)){on=false;prev=r[0];continue}
+        on?g.lineTo(X(r[0]),Y(v)):g.moveTo(X(r[0]),Y(v));on=true;prev=r[0]}
+      g.stroke();g.setLineDash([])}
+    const last=rows[rows.length-1],peak=rows.reduce((m,r)=>Math.max(m,Math.abs(series[1][3](r))),0);
+    const hv=SC.hover!=null?rows.reduce((b,r)=>Math.abs(X(r[0])-SC.hover)<Math.abs(X(b[0])-SC.hover)?r:b,rows[0]||null):null;
+    const show=hv||last;
+    $('scv'+k).textContent=show?series.map(s=>s[0]+' '+(s[3](show)==null?'—':s[3](show).toFixed(2))).join('  ')+(hv?'  @'+(hv[0]-now).toFixed(1)+'s':'  峰值 '+peak.toFixed(2)):'';
+    if(hv){const x=Math.round(X(hv[0]))+.5;g.strokeStyle=C('--ink');g.globalAlpha=.5;g.lineWidth=1;g.beginPath();g.moveTo(x,T);g.lineTo(x,H-B);g.stroke();g.globalAlpha=1;
+      for(const[,col,,fn]of series){const v=fn(hv);if(v==null||!isFinite(v))continue;g.fillStyle=col;g.beginPath();g.arc(X(hv[0]),Y(v),4,0,7);g.fill();g.strokeStyle=C('--panel');g.lineWidth=2;g.stroke()}}
+  })}
+for(let k=0;k<4;k++){const cv=$('sc'+k);cv.onmousemove=e=>{SC.hover=e.offsetX;scopeDraw()};cv.onmouseleave=()=>{SC.hover=null;scopeDraw()}}
+$('scWin').querySelectorAll('button').forEach(b=>b.onclick=()=>{SC.win=+b.dataset.w;$('scWin').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));scopeDraw()});
+$('scPause').onclick=()=>{SC.paused=!SC.paused;$('scPause').textContent=SC.paused?'继续':'暂停';$('scPause').classList.toggle('on',SC.paused);scopeDraw()};
+setInterval(scopePoll,200);
+function btn(id,get,set){const b=$(id);b.classList.toggle('on',get());b.onclick=()=>{set(!get());b.classList.toggle('on',get());draw()}}
+btn('bRot',()=>rot,v=>{rot=v;store.set('rot',v)});btn('bFollow',()=>follow,v=>follow=v);btn('bScan',()=>showScan,v=>showScan=v);btn('bTrace',()=>showTrace,v=>showTrace=v);
+btn('bShowA',()=>show.A,v=>{show.A=v;store.set('showA',v);renderInsp()});btn('bShowB',()=>show.B,v=>{show.B=v;store.set('showB',v);renderInsp()});
+$('bFit').onclick=fit;$('bZin').onclick=()=>zoomBy(1.4);$('bZout').onclick=()=>zoomBy(1/1.4);
+
+let drag=null,goMode=null,aim=null;
+function aimYaw(){if(aim.ex!==undefined&&Math.hypot(aim.esx-aim.sx,aim.esy-aim.sy)>12)return Math.atan2(aim.ey-aim.y,aim.ex-aim.x);return live.pose?live.pose[2]:0}
+function setGoMode(m){goMode=goMode===m?null:m;$('bGoMode').classList.toggle('goon',goMode==='go');$('bInitMode').classList.toggle('goon',goMode==='init');cv.style.cursor=goMode?'crosshair':'grab';
+  const t=$('modeTip');t.style.display=goMode?'block':'none';t.textContent=goMode==='go'?'点地图选目标：按下=位置，按住拖=车头朝向（不拖=保持当前朝向）· 右键/Esc 取消':goMode==='init'?'点车的实际位置，按住拖出车头朝向 · 右键/Esc 取消':''}
+function hit(sx,sy){let best=null,bd=14;if(!show[line])return null;for(const p of pts()){const[a,b]=w2s(p.x,p.y),d=Math.hypot(a-sx,b-sy);if(d<bd){bd=d;best=p}}return best}
+cv.oncontextmenu=e=>{e.preventDefault();if(goMode)setGoMode(goMode);aim=null;draw()};
+cv.onpointerdown=e=>{if(e.button!==0)return;cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;anim=null;
+  if(goMode){const[x,y]=s2w(sx,sy);aim={x,y,sx,sy};draw();return}
+  if(tab==='edit'&&sel!==null&&show[line]){const h=handlePos();if(h&&Math.hypot(h[0]-sx,h[1]-sy)<11){drag={rot:pts()[sel],moved:false};cv.style.cursor='grabbing';return}}
+  const p=hit(sx,sy);
+  if(!p&&showShots){const si=shotHit(sx,sy);if(si>=0){openShot(si);return}}
+  if(p){const same=pts().filter(q=>Math.abs(q.x-p.x)<.005&&Math.abs(q.y-p.y)<.005).map(q=>q.index-1);let i=p.index-1;if(same.includes(sel))i=same[(same.indexOf(sel)+1)%same.length];select(i);
+    if(tab==='edit'){const q=pts()[i],[a,b]=w2s(q.x,q.y),[mx,my]=s2w(sx,sy);drag={p:q,moved:false,sx,sy,ox:q.x-mx,oy:q.y-my};cv.style.cursor='move';return}}
+  drag={pan:true,sx,sy,cx:view.cx,cy:view.cy};cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;mouseW=s2w(sx,sy);
+  if(aim){aim.ex=mouseW[0];aim.ey=mouseW[1];aim.esx=sx;aim.esy=sy}
+  else if(drag&&drag.pan){view.cx=drag.cx-(sx-drag.sx)/(view.s*k());view.cy=drag.cy+(sy-drag.sy)/(view.s*k());if(follow){follow=false;$('bFollow').classList.remove('on')}}
+  else if(drag&&drag.rot){const p=drag.rot;if(!drag.moved){pushHist();drag.moved=true}let a=deg(Math.atan2(mouseW[1]-p.y,mouseW[0]-p.x));a=e.shiftKey?Math.round(a/15)*15:Math.round(a);p.yaw=rad(a);dirty[line]=true;renderInsp()}
+  else if(drag&&drag.p&&(drag.moved||Math.hypot(sx-drag.sx,sy-drag.sy)>5)){if(!drag.moved)pushHist();const g=e.altKey?.001:.005;
+    moveTo(drag.p,Math.round((mouseW[0]+drag.ox)/g)*g,Math.round((mouseW[1]+drag.oy)/g)*g);drag.moved=true;dirty[line]=true;renderInsp()}
+  else if(tab==='edit'&&!goMode){const h=handlePos();cv.style.cursor=h&&Math.hypot(h[0]-sx,h[1]-sy)<11?'alias':hit(sx,sy)?'move':'grab'}
+  hud();draw()};
+cv.onpointerup=async()=>{if(aim){const a=aim,yaw=aimYaw(),kind=goMode==='init'?'initpose':'goto';aim=null;setGoMode(goMode);draw();await sendGoal(kind,a.x,a.y,yaw);return}
+  if(drag&&drag.moved){touch();select(sel)}drag=null;cv.style.cursor=goMode?'crosshair':'grab';draw()};
+cv.onpointerleave=()=>{mouseW=null;hud()};
+cv.onwheel=e=>{e.preventDefault();anim=null;const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,[wx,wy]=s2w(sx,sy);view.s*=Math.exp(-e.deltaY*.0015);view.s=Math.max(20,Math.min(3000,view.s));const[nx,ny]=s2w(sx,sy);view.cx+=wx-nx;view.cy+=wy-ny;draw()};
+cv.ondblclick=e=>{const r=cv.getBoundingClientRect(),[x,y]=s2w(e.clientX-r.left,e.clientY-r.top);animateView(x,y,Math.min(3000,view.s*1.8),260)};
+function hud(){let t=mouseW?`鼠标 <b>${f2(mouseW[0])}, ${f2(mouseW[1])}</b>`:'鼠标 —';const p=live.pose,q=pts()[sel];
+  if(p&&q)t+=`  ·  车→<b style="color:#2ee6b8">${line}${q.index}</b> <b>${Math.round(Math.hypot(q.x-p[0],q.y-p[1])*100)} cm</b>  dx ${f2(q.x-p[0])} dy ${f2(q.y-p[1])}  角差 <b>${(deg(wrap(q.yaw-p[2]))).toFixed(0)}°</b>`;$('hud').innerHTML=t}
+
+function navMsg(t,cls){const m=$('navMsg');m.textContent=t;m.className='msg '+(cls||'')}
+async function navPost(a,body){try{const r=await (await fetch('/api/nav/'+a,{method:'POST',body:JSON.stringify(body||{})})).json();if(r.ok===false)navMsg(r.msg,'bad');return r}catch(e){navMsg('请求失败：'+e,'bad')}}
+async function sendGoal(kind,x,y,yaw,name){if(!navOn())return navMsg('先点“启动导航”','warn');
+  const what=kind==='goto'?'开到 '+(name||''):'把车的定位设为';if(!confirm(`${what} x=${f2(x)} y=${f2(y)} 朝向 ${Math.round(deg(yaw))}° ？`))return;await navPost(kind,{x,y,yaw})}
+$('bNavOn').onclick=async()=>{if(!confirm('启动导航？\n车放在起点框、车头朝 +x。启动约 20 秒，期间车不会动。'))return;navMsg('启动中…','warn');await navPost('start')};
+$('bNavOff').onclick=async()=>{navMsg('关闭中…','warn');await navPost('stop')};
+$('bHalt').onclick=()=>{keys.clear();navPost('halt');toast('已发送停车')};
+$('bGoMode').onclick=()=>{if(!navOn())return navMsg('先点“启动导航”','warn');setGoMode('go')};
+$('bInitMode').onclick=()=>{if(!navOn())return navMsg('先点“启动导航”','warn');setGoMode('init')};
+
+const keys=new Set(),SPEEDS=[[.12,.10,.5],[.2,.15,.8],[.3,.22,1.1]];let speedIdx=store.get('spd',0),shift=false,wasMoving=false;
+$('spd').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.v===speedIdx);b.onclick=()=>{speedIdx=+b.dataset.v;store.set('spd',speedIdx);$('spd').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}});
+function typing(){return /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.type!=='checkbox'}
+addEventListener('keydown',e=>{shift=e.shiftKey;
+  if(e.key==='Escape'){keys.clear();if(navOn())navPost('halt');if(goMode)setGoMode(goMode);aim=null;if(document.activeElement)document.activeElement.blur();draw();return}
+  if((e.ctrlKey||e.metaKey)&&tab==='edit'){const kk=e.key.toLowerCase();
+    if(kk==='z'&&!e.shiftKey){e.preventDefault();undo();return}if(kk==='y'||(kk==='z'&&e.shiftKey)){e.preventDefault();redo();return}if(kk==='s'){e.preventDefault();saveDraft();return}}
+  if(typing())return;const kk=e.key.toLowerCase();
+  if(tab==='drive'){if('wasdqe'.includes(kk)&&kk.length===1){keys.add(kk);e.preventDefault();padShow()}else if(e.key===' '){e.preventDefault();if(!e.repeat)shot()}return}
+  if(tab==='edit')editKey(e)},true);
+addEventListener('keyup',e=>{shift=e.shiftKey;keys.delete(e.key.toLowerCase());padShow()},true);
+addEventListener('blur',()=>{keys.clear();padShow()});
+$('pad').querySelectorAll('button').forEach(b=>{const k=b.dataset.k;
+  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k);padShow()};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{keys.delete(k);padShow()}});
+function padShow(){$('pad').querySelectorAll('button').forEach(b=>b.classList.toggle('down',keys.has(b.dataset.k)))}
+setInterval(()=>{const vx=(keys.has('w')?1:0)-(keys.has('s')?1:0),vy=(keys.has('a')?1:0)-(keys.has('d')?1:0),wz=(keys.has('q')?1:0)-(keys.has('e')?1:0);
+  if(vx||vy||wz){if(!navOn()){if(!wasMoving)navMsg('先点“启动导航”才能开车','warn');wasMoving=true;return}
+    const sv=SPEEDS[shift?2:speedIdx];wasMoving=true;fetch('/api/nav/vel',{method:'POST',body:JSON.stringify({vx:vx*sv[0],vy:vy*sv[1],wz:wz*sv[2]})}).catch(()=>{})}
+  else if(wasMoving){wasMoving=false;if(navOn())fetch('/api/nav/vel',{method:'POST',body:JSON.stringify({vx:0,vy:0,wz:0})}).catch(()=>{})}},100);
+function editKey(e){if(sel===null)return;const p=pts()[sel];if(!p)return;const d=e.shiftKey?.05:e.altKey?.005:nudgeStep;
+  const map={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,d],ArrowDown:[0,-d]};const m=map[e.key];
+  if(m){e.preventDefault();nudge(m[0],m[1]);return}
+  const kk=e.key.toLowerCase();if(kk==='q'||kk==='e'){e.preventDefault();turnBy((kk==='q'?1:-1)*(e.shiftKey?1:5))}}
+
+let shots=[],shotSel=-1,showShots=store.get('shots',true);
+btn('bShots',()=>showShots,v=>{showShots=v;store.set('shots',v);if(!v)closeShot()});
+$('shotDay').onchange=loadShots;
+async function loadShots(){try{const d=$('shotDay').value;shots=await (await fetch('/api/shots'+(d?'?day='+d:''))).json();shots.sort((a,b)=>a.time-b.time)}catch(e){shots=[]}
+  $('dsInfo').title=shots.length+' 张有坐标';if(shotSel>=shots.length)closeShot();draw()}
+function shotHit(sx,sy){let best=-1,bd=8;shots.forEach((s,i)=>{const[a,b]=w2s(s.pose[0],s.pose[1]),d=Math.hypot(a-sx,b-sy);if(d<=bd){bd=d;best=i}});return best}
+function openShot(i){if(i<0||i>=shots.length)return;shotSel=i;const s=shots[i],p=s.pose;$('shotPop').hidden=false;$('shotImg').src='/api/shot/'+s.day+'/'+encodeURIComponent(s.file);
+  $('shotInfo').textContent=`${i+1}/${shots.length}  ${s.file.slice(0,6).replace(/(..)(..)(..)/,'$1:$2:$3')}  ${s.waypoint?s.line+s.waypoint+' ':''}${s.label}\nx ${f2(p[0])}  y ${f2(p[1])}  ${Math.round(deg(p[2]))}°`;draw()}
+function closeShot(){shotSel=-1;$('shotPop').hidden=true;draw()}
+$('bShotClose').onclick=closeShot;$('bShotPrev').onclick=()=>openShot(shotSel-1);$('bShotNext').onclick=()=>openShot(shotSel+1);
+$('bShotGo').onclick=()=>{const s=shots[shotSel];if(s)sendGoal('goto',s.pose[0],s.pose[1],s.pose[2],'拍摄点 '+s.file.slice(0,6))};
+
+let camOn=false,camSrc='rgb';
+function camStream(on){if(on===camOn)return;camOn=on;$('camImg').src=on?(camSrc==='ir'?'/api/ir.mjpg?':'/api/camera.mjpg?')+Date.now():'';if(on)dsInfo()}
+function setSrc(s){if(s===camSrc)return;camSrc=s;$('srcRgb').classList.toggle('on',s==='rgb');$('srcIr').classList.toggle('on',s==='ir');
+  $('camErr').style.display='flex';$('camErr').textContent=s==='ir'?'红外连接中…':'相机连接中…';$('camN').disabled=s==='ir';
+  if(camOn){camOn=false;camStream(true)}}
+$('srcRgb').onclick=()=>setSrc('rgb');$('srcIr').onclick=()=>setSrc('ir');
+$('camImg').onload=()=>{$('camErr').style.display='none'};
+$('camImg').onerror=async()=>{let t=live.camera||'相机断开';if(camSrc==='ir'){try{t=(await (await fetch('/api/ir.status')).json()).error||'红外断开'}catch(e){t='红外断开'}}
+  $('camErr').style.display='flex';$('camErr').textContent=t+'，3 秒后重连';if(camOn)setTimeout(()=>{if(camOn){camOn=false;camStream(true)}},3000)};
+async function dsInfo(){try{const d=await (await fetch('/api/dataset')).json();const t=d.reduce((a,x)=>a+x.images,0),today=d[d.length-1];$('dsInfo').textContent=today?`今天 ${today.images} 张 · 共 ${t} 张`:''}catch(e){}}
+function camBig(on){const b=$('camBox');b.classList.toggle('big',on);document.body.style.overflow=on?'hidden':''}
+$('camBox').addEventListener('dblclick',e=>{e.preventDefault();camBig(!$('camBox').classList.contains('big'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camBox').classList.contains('big')){e.stopPropagation();camBig(false)}},true);
+function flash(){const box=$('camBox');box.classList.add('flash');setTimeout(()=>box.classList.remove('flash'),260)}
+async function shot(){const p=pts()[sel],b=$('bShot');if(b.disabled)return;b.disabled=true;const m=$('camMsg');m.className='msg warn';m.textContent='拍照中…';
+  if(camSrc==='ir'){try{const r=await (await fetch('/api/ir/shot',{method:'POST',body:JSON.stringify({label:$('camLabel').value||'D楼红外'})})).json();
+      if(r.ok){m.className='msg ok';m.textContent='红外已存：'+r.file;flash()}
+      else{m.className='msg bad';m.textContent='失败：'+r.error}}catch(e){m.className='msg bad';m.textContent='失败：'+e}
+    b.disabled=false;return}
+  try{const r=await (await fetch('/api/capture',{method:'POST',body:JSON.stringify({line,waypoint:p?p.index:null,task:p?p.task:0,label:$('camLabel').value,frames:+$('camN').value,source:'manual'})})).json();
+    if(r.saved.length){m.className='msg ok';m.textContent=`已存 ${r.saved.length} 张（${p?line+p.index+' '+(meta?meta.tasks[p.task]:''):'未选航点'}${r.depth?'，含深度':''}）`+(live.pose?` @ x ${f2(live.pose[0])} y ${f2(live.pose[1])} ${Math.round(deg(live.pose[2]))}°`:' 无定位');dsInfo();loadShots();flash()}
+    else{m.className='msg bad';m.textContent='失败：'+r.error}}catch(e){m.className='msg bad';m.textContent='失败：'+e}
+  b.disabled=false}
+$('bShot').onclick=shot;
+
+async function loadRoutes(reset){routes=await (await fetch('/api/routes')).json();
+  for(const l of['A','B']){if(reset||!dirty[l]){const src=routes[l].draft||routes[l].formal,F=routes[l].formal;
+    work[l]=JSON.parse(JSON.stringify(src)).map((p,i)=>{const fi=F.findIndex(f=>f.index===p.index);p._fid=fi>=0?fi:(i<F.length?i:undefined);return p})}}
+  renderList();draw()}
+const NAVTXT={off:'未启动',starting:'启动中',localizing:'定位中',idle:'就绪',moving:'行驶中',error:'出错',stopped:'已退出'};
+async function poll(){try{live=await (await fetch('/api/state')).json()}catch(e){live={ros:false,stale:true}}
+  const ok=live.ros&&!live.stale;$('ros').className='pill '+(ok?'ok':'bad');$('ros').textContent=ok?'ROS 在线':'ROS 离线';
+  const n=live.nav||{phase:'off'},ph=n.phase||'off';
+  $('navst').className='pill '+({idle:'ok',moving:'warn',error:'bad',starting:'warn',localizing:'warn'}[ph]||'');$('navst').textContent='导航 '+(NAVTXT[ph]||ph);
+  if(!goMode)navMsg(n.msg||'',ph==='error'?'bad':n.result==='arrived'?'ok':n.result==='failed'||n.result==='timeout'?'bad':'');
+  $('bNavOn').disabled=ph!=='off'&&ph!=='stopped'&&ph!=='error';$('bNavOff').disabled=ph==='off';
+  const p=live.pose;$('pose').textContent=p?`x ${f2(p[0])}  y ${f2(p[1])}  ${deg(p[2]).toFixed(0)}°`+(live.amcl_std?`  ±${Math.round(Math.max(live.amcl_std[0],live.amcl_std[1])*100)}cm`:''):'位置 —';
+  const fb=live.feedback;$('speed').textContent=fb?`${f2(Math.hypot(fb[0],fb[1]))} m/s · ω ${f2(fb[2])}`:'速度 —';
+  const g=live.progress;$('prog').hidden=!(g&&g.goal&&g.age<600);if(g&&g.goal)$('prog').textContent=`巡检 ${g.goal}/${g.of}${g.stopped?' · 已停：'+g.stopped:''}`;
+  if(p){const last=trail[trail.length-1];if(!last||Math.hypot(last[0]-p[0],last[1]-p[1])>.01)trail.push([p[0],p[1]]);if(trail.length>1500)trail.shift()}
+  else disp=null;
+  hud();draw();renderQuick();if(tab==='edit')$('iHere').disabled=!live.pose}
+
+(async()=>{meta=await (await fetch('/api/meta')).json();$('fTask').innerHTML=Object.entries(meta.tasks).map(([k,v])=>`<option value="${k}">${k} ${v}</option>`).join('');
+  img.onload=buildMapLayer;img.src='/api/map.png';await loadRoutes(true);try{lastTrace=await (await fetch('/api/trace')).json()}catch(e){}
+  setLine(line);resize();fit();setTab('drive');poll();setInterval(poll,250);loadShots();setInterval(loadShots,15000)})();
+addEventListener('resize',resize);
+</script>
+</body>
+</html>

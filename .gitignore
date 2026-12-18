@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+models/
+ocr_models/
+*.onnx
+*.pt
+*.engine
+*.pth
+logs/
+config/referee.json
+.env

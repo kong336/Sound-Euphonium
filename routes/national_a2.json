@@ -1,0 +1,514 @@
+{
+  "version": "national_a_pruned_20261031",
+  "field_verified": false,
+  "description": "national_a2: A14 x 2.425->2.631 (用户上位机拖动); A25 (0.6,0,0°); A26 倒车到起点(0,0,0)；2026-11-06 按车道线测量修正到车道中线",
+  "waypoints": [
+    {
+      "index": 1,
+      "x": 1.2,
+      "y": 0.05,
+      "yaw": 0,
+      "name": "Traffic light 1 - stop before crosswalk",
+      "id": "route-1",
+      "task": 6,
+      "source_index": 1,
+      "note": "2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 6,
+      "previous_index": 1
+    },
+    {
+      "index": 2,
+      "x": 2.7,
+      "y": 0.05,
+      "yaw": 1.8151,
+      "name": "First intersection - 检测点1",
+      "id": "route-3",
+      "task": 1,
+      "source_index": 3,
+      "note": "2026-11-06 按相机车道线测量挪到车道中线 | 2026-11-14 朝向 90->104：最左边草帽立牌在画面外",
+      "original_task": 1,
+      "previous_index": 3
+    },
+    {
+      "index": 3,
+      "x": 3.355,
+      "y": 0.05,
+      "yaw": 0,
+      "name": "First intersection - 检测点1",
+      "id": "route-5",
+      "task": 0,
+      "source_index": 5,
+      "note": "2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 0,
+      "previous_index": 5
+    },
+    {
+      "index": 4,
+      "x": 3.355,
+      "y": 0.6,
+      "yaw": 3.141592653589793,
+      "name": "Straight section",
+      "id": "route-7",
+      "task": 1,
+      "source_index": 7,
+      "note": "2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 1,
+      "previous_index": 7
+    },
+    {
+      "index": 5,
+      "x": 3.355,
+      "y": 0.6,
+      "yaw": 1.5707963267948966,
+      "name": "Straight section",
+      "id": "route-9",
+      "task": 7,
+      "source_index": 9,
+      "note": "2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 7,
+      "previous_index": 9
+    },
+    {
+      "index": 6,
+      "x": 3.355,
+      "y": 1.2,
+      "yaw": 3.141592653589793,
+      "name": "Straight section",
+      "id": "route-10",
+      "task": 0,
+      "source_index": 10,
+      "note": "2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 0,
+      "previous_index": 10
+    },
+    {
+      "index": 7,
+      "x": 2.55,
+      "y": 1.2,
+      "yaw": -1.2915,
+      "name": "Second intersection - 检测点1",
+      "id": "route-12",
+      "task": 1,
+      "source_index": 12,
+      "note": "2026-11-13 朝向 -90->-74：人和电动车排在画面左边被切掉",
+      "original_task": 1,
+      "previous_index": 12
+    },
+    {
+      "index": 8,
+      "x": 2.55,
+      "y": 1.2,
+      "yaw": 1.5707963267948966,
+      "name": "Second intersection - 检测点1",
+      "id": "route-14",
+      "task": 1,
+      "source_index": 14,
+      "note": "",
+      "original_task": 1,
+      "previous_index": 14
+    },
+    {
+      "index": 9,
+      "x": 1.75,
+      "y": 1.2,
+      "yaw": 3.141592653589793,
+      "name": "Second intersection - 检测点1",
+      "id": "route-16",
+      "task": 2,
+      "source_index": 16,
+      "note": "",
+      "original_task": 2,
+      "previous_index": 16
+    },
+    {
+      "index": 10,
+      "x": 1.75,
+      "y": 1.75,
+      "yaw": 0,
+      "name": "Second intersection - 检测点1",
+      "id": "route-19",
+      "task": 1,
+      "source_index": 19,
+      "note": "2026-11-14 用户：太靠前压线，y 1.80->1.75",
+      "original_task": 1,
+      "previous_index": 19
+    },
+    {
+      "index": 11,
+      "x": 1.75,
+      "y": 1.75,
+      "yaw": 2.8797932657906435,
+      "name": "Second intersection - 检测点1",
+      "id": "route-22",
+      "task": 2,
+      "source_index": 22,
+      "note": "2026-11-14 用户：太靠前压线，y 1.80->1.75",
+      "original_task": 2,
+      "previous_index": 22
+    },
+    {
+      "index": 12,
+      "x": 1.75,
+      "y": 1.75,
+      "yaw": 1.5707963267948966,
+      "name": "Traffic light 2 - stop before crosswalk",
+      "id": "route-23",
+      "task": 6,
+      "source_index": 23,
+      "note": "2026-11-14 用户：太靠前压线，y 1.80->1.75",
+      "original_task": 6,
+      "previous_index": 23
+    },
+    {
+      "index": 13,
+      "x": 1.75,
+      "y": 3.395,
+      "yaw": 0,
+      "name": "Second intersection - 检测点1",
+      "id": "route-24",
+      "task": 0,
+      "source_index": 24,
+      "note": "国赛路线图调整；新路径/观察位按旧地图尺度估算，未现场标定。2026-10-28现场反馈：外侧直道靠道路内侧调整，距离待现场测定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 0,
+      "previous_index": 24
+    },
+    {
+      "id": "a-meter2",
+      "name": "横路仪表观察：只识别一次",
+      "x": 2.631,
+      "y": 3.395,
+      "yaw": -1.5707963267948966,
+      "task": 9,
+      "source_index": null,
+      "note": "国赛图上估算点，未现场标定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "index": 14,
+      "original_task": 9,
+      "previous_index": 25
+    },
+    {
+      "id": "a-d-bottom",
+      "name": "绕D楼下角，转入D楼左侧",
+      "x": 3.355,
+      "y": 3.41,
+      "yaw": -1.5707963267948966,
+      "task": 0,
+      "source_index": null,
+      "note": "国赛图上估算点，未现场标定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "index": 15,
+      "original_task": 0,
+      "previous_index": 27
+    },
+    {
+      "id": "a-d-observe",
+      "name": "D楼异常楼层观察",
+      "x": 3.355,
+      "y": 2.7,
+      "yaw": 3.141592653589793,
+      "task": 8,
+      "source_index": null,
+      "note": "国赛图上估算点，未现场标定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "index": 16,
+      "original_task": 8,
+      "previous_index": 28
+    },
+    {
+      "id": "a-d-top",
+      "name": "D楼之后侧边社区人员观察",
+      "x": 3.355,
+      "y": 1.8,
+      "yaw": 3.141592653589793,
+      "task": 1,
+      "source_index": null,
+      "note": "国赛图上估算点，未现场标定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "index": 17,
+      "original_task": 1,
+      "previous_index": 29
+    },
+    {
+      "id": "a-outer-bottom",
+      "name": "左侧外圈到底部拐角",
+      "x": 3.355,
+      "y": 3.41,
+      "yaw": 3.141592653589793,
+      "task": 0,
+      "source_index": null,
+      "note": "原估算3.60距旧地图边界仅19cm，改回原外圈3.40；新绕行仍待实车校准。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "index": 18,
+      "original_task": 0,
+      "previous_index": 31
+    },
+    {
+      "index": 19,
+      "x": 0.53,
+      "y": 3.395,
+      "yaw": 3.141592653589793,
+      "name": "Second intersection - 检测点1",
+      "id": "route-25",
+      "task": 5,
+      "source_index": 25,
+      "note": "2026-10-28现场反馈：外侧直道靠道路内侧调整，距离待现场测定；车牌距离/内侧边线需现场核对，调整量未定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 5,
+      "previous_index": 33
+    },
+    {
+      "index": 20,
+      "x": 0.53,
+      "y": 2.7,
+      "yaw": 3.141592653589793,
+      "name": "Second intersection - 检测点1",
+      "id": "route-28",
+      "task": 5,
+      "source_index": 28,
+      "note": "2026-10-28现场反馈：车牌距离/内侧边线需现场核对，调整量未定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 5,
+      "previous_index": 36
+    },
+    {
+      "index": 21,
+      "x": 0.53,
+      "y": 2.7,
+      "yaw": 0,
+      "name": "Second intersection - 检测点1",
+      "id": "route-31",
+      "task": 4,
+      "source_index": 31,
+      "note": "2026-10-28现场反馈：车牌距离/内侧边线需现场核对，调整量未定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 4,
+      "previous_index": 39
+    },
+    {
+      "index": 22,
+      "x": 0.55,
+      "y": 2,
+      "yaw": 3.141592653589793,
+      "name": "Parking space 3 - plate OCR",
+      "id": "route-34",
+      "task": 5,
+      "source_index": 34,
+      "note": "2026-10-28现场反馈：车牌距离/内侧边线需现场核对，调整量未定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 5,
+      "previous_index": 42
+    },
+    {
+      "index": 23,
+      "x": 0.55,
+      "y": 1.5,
+      "yaw": 0,
+      "name": "Building B - fire inspection",
+      "id": "route-36",
+      "task": 2,
+      "source_index": 36,
+      "note": "2026-10-28现场反馈：车牌距离/内侧边线需现场核对，调整量未定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 2,
+      "previous_index": 44
+    },
+    {
+      "index": 24,
+      "x": 0.55,
+      "y": 1.05,
+      "yaw": 3.141592653589793,
+      "name": "Bike parking - panorama",
+      "id": "route-39",
+      "task": 3,
+      "source_index": 39,
+      "note": "电动车观察与离开共用同一位置；39保留观察朝向和任务，40原地转回行驶朝向；取消10厘米进退及额外掉头。Windows草稿，待实车确认。 | 2026-11-06 按相机车道线测量挪到车道中线 | 2026-11-14 用户：走到电动车区中间(车排 y0.1~1.6)左右转30°拍三张拼接，y 1.2->0.85 | 2026-11-14 y 0.85->1.05：停车区约 y0.1~2.0，取中间",
+      "original_task": 3,
+      "previous_index": 47
+    },
+    {
+      "index": 25,
+      "x": 0.53,
+      "y": 0.0,
+      "yaw": 0.0,
+      "name": "车库口：转向朝0°，准备倒车入库",
+      "id": "route-41",
+      "task": 0,
+      "source_index": 41,
+      "note": "2026-10-28现场反馈：入库向车辆左侧调整、缩短深度，具体坐标待标定。 | 2026-11-06 按相机车道线测量挪到车道中线",
+      "original_task": 0,
+      "previous_index": 49
+    },
+    {
+      "index": 26,
+      "x": 0.0,
+      "y": 0.0,
+      "yaw": 0.0,
+      "name": "倒车入库终点：用户摆放的框中间(实测起点-0.053,0.005)",
+      "id": "route-43",
+      "task": 0,
+      "source_index": 43,
+      "note": "2026-10-28现场反馈：入库向车辆左侧调整、缩短深度，具体坐标待标定。 | 2026-11-06 用户说入库太靠里，往前挪5cm：-0.050->0.0",
+      "original_task": 0,
+      "previous_index": 51
+    }
+  ],
+  "previous_completed_trial": "263.33s / 51 entries, user reports line contact",
+  "observation_stops": [
+    "meter25_26",
+    "building28",
+    "side_people29"
+  ],
+  "recognition_note": "Path only now. Added person view requires future aggregation update; legacy five-view buffer is not accepted for six views.",
+  "instrument_note": "One instrument observation on the horizontal road, then building and people on the vertical road; actual instrument channels depend on the supplied device.",
+  "previous_entry_count": 51,
+  "entry_count": 26,
+  "old_A_to_new_A": [
+    {
+      "old_A": 1,
+      "new_A": 1,
+      "name": "Traffic light 1 - stop before crosswalk",
+      "task": 6
+    },
+    {
+      "old_A": 3,
+      "new_A": 2,
+      "name": "First intersection - 检测点1",
+      "task": 1
+    },
+    {
+      "old_A": 5,
+      "new_A": 3,
+      "name": "First intersection - 检测点1",
+      "task": 0
+    },
+    {
+      "old_A": 7,
+      "new_A": 4,
+      "name": "Straight section",
+      "task": 1
+    },
+    {
+      "old_A": 9,
+      "new_A": 5,
+      "name": "Straight section",
+      "task": 7
+    },
+    {
+      "old_A": 10,
+      "new_A": 6,
+      "name": "Straight section",
+      "task": 0
+    },
+    {
+      "old_A": 12,
+      "new_A": 7,
+      "name": "Second intersection - 检测点1",
+      "task": 1
+    },
+    {
+      "old_A": 14,
+      "new_A": 8,
+      "name": "Second intersection - 检测点1",
+      "task": 1
+    },
+    {
+      "old_A": 16,
+      "new_A": 9,
+      "name": "Second intersection - 检测点1",
+      "task": 2
+    },
+    {
+      "old_A": 19,
+      "new_A": 10,
+      "name": "Second intersection - 检测点1",
+      "task": 1
+    },
+    {
+      "old_A": 22,
+      "new_A": 11,
+      "name": "Second intersection - 检测点1",
+      "task": 2
+    },
+    {
+      "old_A": 23,
+      "new_A": 12,
+      "name": "Traffic light 2 - stop before crosswalk",
+      "task": 6
+    },
+    {
+      "old_A": 24,
+      "new_A": 13,
+      "name": "Second intersection - 检测点1",
+      "task": 0
+    },
+    {
+      "old_A": 25,
+      "new_A": 14,
+      "name": "横路仪表观察：只识别一次",
+      "task": 9
+    },
+    {
+      "old_A": 27,
+      "new_A": 15,
+      "name": "绕D楼下角，转入D楼左侧",
+      "task": 0
+    },
+    {
+      "old_A": 28,
+      "new_A": 16,
+      "name": "D楼异常楼层观察",
+      "task": 8
+    },
+    {
+      "old_A": 29,
+      "new_A": 17,
+      "name": "D楼之后侧边社区人员观察",
+      "task": 1
+    },
+    {
+      "old_A": 31,
+      "new_A": 18,
+      "name": "左侧外圈到底部拐角",
+      "task": 0
+    },
+    {
+      "old_A": 33,
+      "new_A": 19,
+      "name": "Second intersection - 检测点1",
+      "task": 5
+    },
+    {
+      "old_A": 36,
+      "new_A": 20,
+      "name": "Second intersection - 检测点1",
+      "task": 5
+    },
+    {
+      "old_A": 39,
+      "new_A": 21,
+      "name": "Second intersection - 检测点1",
+      "task": 4
+    },
+    {
+      "old_A": 42,
+      "new_A": 22,
+      "name": "Parking space 3 - plate OCR",
+      "task": 5
+    },
+    {
+      "old_A": 44,
+      "new_A": 23,
+      "name": "Building B - fire inspection",
+      "task": 2
+    },
+    {
+      "old_A": 47,
+      "new_A": 24,
+      "name": "Bike parking - panorama",
+      "task": 3
+    },
+    {
+      "old_A": 49,
+      "new_A": 25,
+      "name": "Second intersection - 检测点1",
+      "task": 0
+    },
+    {
+      "old_A": 51,
+      "new_A": 26,
+      "name": "入库终点：左移5cm、少进4cm",
+      "task": 0
+    }
+  ],
+  "note": "Removed only redundant task0 entries. Observation coordinates/yaws retained from the latest field adjustment."
+}

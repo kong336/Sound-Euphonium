@@ -1,0 +1,292 @@
+{
+  "name": "national_b_holo",
+  "route": "routes/national_b.json",
+  "chassis_backend": "vel",
+  "linear_max": 0.45,
+  "linear_near": 0.12,
+  "angular_max": 1.2,
+  "dwell_s": 0.1,
+  "loop_hz": 20,
+  "controller_frequency": 20,
+  "braking_profile": true,
+  "linear_braking": 1.2,
+  "angular_braking": 2.0,
+  "response_lag": 0.15,
+  "garage_speed": 0.16,
+  "xy_tolerance": 0.05,
+  "yaw_tolerance": 0.04,
+  "settled_yaw_tolerance": 0.08,
+  "dwa_overrides": {
+    "vx_samples": 12,
+    "vy_samples": 5,
+    "vth_samples": 20,
+    "sim_time": 1.0,
+    "acc_lim_y": 1.6,
+    "min_vel_trans": 0.08,
+    "path_distance_bias": 64.0,
+    "goal_distance_bias": 24.0,
+    "acc_lim_x": 2.5,
+    "acc_lim_theta": 10.0,
+    "min_vel_theta": 0.22,
+    "forward_point_distance": 0.08,
+    "occdist_scale": 0.1,
+    "max_scaling_factor": 0.0
+  },
+  "lateral_max": 0.08,
+  "field_verified": false,
+  "angular_near": 0.22,
+  "revision": "national_b_holonomic_ends+holo_all",
+  "move_yaw_tolerance": 3.141592653589793,
+  "turn_angular_max": 1.35,
+  "approach_radius": 0.25,
+  "approach_sim_time": 0.6,
+  "garage_goal_index": 26,
+  "pd_default": {},
+  "capture": {
+    "enabled": false,
+    "line": "B",
+    "frames": 1,
+    "spacing": 0.2
+  },
+  "holonomic": {
+    "enabled": true,
+    "cross_gain": 2.5,
+    "lateral_max": 0.15,
+    "aligned": 0.2,
+    "heading_gain": 3.0,
+    "turn_max": 2.2,
+    "wheel_budget": 0.68,
+    "arm": 0.22,
+    "min_translation": 0.15,
+    "end_zone_base": 0.12,
+    "end_zone_per_rad": 0.12,
+    "timed": true,
+    "finish_before": 0.08,
+    "turn_fit": 1.0,
+    "line_guard": {
+      "half": 0.295,
+      "margin": 0.05,
+      "look": 0.25,
+      "footprint": [
+        [
+          -0.15,
+          -0.14
+        ],
+        [
+          -0.15,
+          0.14
+        ],
+        [
+          0.18,
+          0.14
+        ],
+        [
+          0.19,
+          -0.14
+        ]
+      ]
+    },
+    "strafe": true,
+    "strafe_max_len": 1.0,
+    "strafe_goals": [
+      3,
+      4
+    ]
+  },
+  "pd_segments": {
+    "19": {},
+    "26": {
+      "reverse": true,
+      "speed": 0.25,
+      "xy_tolerance": 0.02,
+      "final_lateral": true,
+      "holonomic": false
+    },
+    "9": {
+      "holonomic": false
+    },
+    "10": {
+      "holonomic": false
+    },
+    "18": {
+      "holonomic": false
+    },
+    "24": {
+      "holonomic": false
+    },
+    "12": {
+      "xy_tolerance": 0.02
+    },
+    "1": {
+      "arrive_bias": 0.0
+    },
+    "17": {
+      "arrive_bias": 0.0
+    },
+    "2": {
+      "holonomic": false
+    },
+    "23": {
+      "holonomic": false
+    },
+    "25": {
+      "holonomic": false
+    },
+    "15": {
+      "arrive_bias": 0.0,
+      "holonomic": false,
+      "xy_tolerance": 0.02
+    }
+  },
+  "collision": {
+    "lethal": 100,
+    "margin": 0.02,
+    "horizon": 0.5,
+    "step": 0.05,
+    "handover": 0.15,
+    "ignore_body": [
+      [
+        -0.2,
+        -0.09,
+        0.11,
+        0.21
+      ]
+    ],
+    "source": "scan"
+  },
+  "start_localize": {
+    "sigma_xy": 0.12,
+    "sigma_yaw": 0.15,
+    "max_updates": 80,
+    "settle_updates": 25,
+    "done_xy": 0.015,
+    "done_yaw": 0.015,
+    "drive_laser": {
+      "laser_max_beams": 60,
+      "laser_sigma_hit": 0.1,
+      "laser_z_hit": 0.7,
+      "laser_z_rand": 0.3,
+      "update_min_d": 0.02,
+      "update_min_a": 0.05,
+      "odom_model_type": "omni"
+    },
+    "tight_laser": {
+      "laser_max_beams": 120,
+      "laser_sigma_hit": 0.05,
+      "laser_z_hit": 0.9,
+      "laser_z_rand": 0.1
+    }
+  },
+  "direct_turn": {
+    "hz": 25,
+    "max": 2.5,
+    "accel": 12.0,
+    "brake": 5.0,
+    "min": 0.8,
+    "start": 0.5,
+    "lag": 0.12,
+    "tolerance": 0.035,
+    "settle_rate": 0.12
+  },
+  "segment_pd": {
+    "cross_gain": 2.0,
+    "cross_damping": 0.2,
+    "heading_gain": 3.0,
+    "heading_damping": 0.2,
+    "lateral_max": 0.12,
+    "along_gain": 2.5,
+    "steer_gain": 3.0,
+    "steer_max": 0.14,
+    "min_speed": 0.05,
+    "speed": 0.55,
+    "lateral_min": 0.06,
+    "lateral_timeout": 4.0,
+    "drive_lateral": {
+      "min_speed": 0.15,
+      "on": 0.02,
+      "gain": 1.5,
+      "max": 0.12,
+      "min": 0.06
+    },
+    "steer_far": {
+      "cross": 0.05,
+      "max": 0.26
+    }
+  },
+  "sign_branch": {
+    "mode": "auto",
+    "profiles": {
+      "A": "national_a2_holo",
+      "B": "national_b_holo"
+    },
+    "retry_deg": 15
+  },
+  "vision": {
+    "enabled": true,
+    "tasks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      9
+    ],
+    "frames": 3
+  },
+  "lane_keep": {
+    "enabled": true,
+    "apply": true,
+    "tau": 0.4,
+    "max": 0.1,
+    "learned": true
+  },
+  "record_bag": true,
+  "turn_views": {
+    "16": {
+      "yaw_deg": [
+        -17
+      ],
+      "stay": true
+    },
+    "24": {
+      "yaw_deg": [
+        35,
+        -35
+      ],
+      "note": "11-14 停车区中间 (0.55,1.05) 朝墙，左右各转 35° 拍（拼接成功用全景，否则地图合并）"
+    }
+  },
+  "arrive_yaw_tolerance": 0.07,
+  "meter_aim": {
+    "enabled": true,
+    "dial_radius_m": 0.065,
+    "max_shift": 0.5,
+    "tol_m": 0.04,
+    "tries": 2,
+    "speed": 0.15,
+    "depth_m": 0.45
+  },
+  "strafe_views": {},
+  "arrive_bias": 0.03,
+  "quick_check": {
+    "enabled": true,
+    "model": "models/people_v1.onnx",
+    "conf": 0.5,
+    "min_h": 0.12,
+    "front_h": 0.75,
+    "cramped": 0.12,
+    "min_deg": 6,
+    "max_deg": 15
+  },
+  "traffic_light": {
+    "enabled": true,
+    "green_frames": 2,
+    "green_sure": 0.7,
+    "unknown_go_s": 5,
+    "max_wait_s": 60,
+    "period_s": 0.15
+  },
+  "ir_shot": {
+    "enabled": true
+  }
+}

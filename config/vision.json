@@ -1,0 +1,14 @@
+{
+  "bike_count_mode": "dedup",
+  "modes": {
+    "dedup": "首选：每个框按拍摄位姿投影到地面坐标，只算街区范围内的，相距 10 cm 以内算同一辆",
+    "nearest": "备选：每个人物观察点只看这一排人偶前面有没有违停电动车（车框底边比人偶脚线更靠下、左右在这排范围内），前面有几辆加几辆；不跨观察点去重"
+  },
+  "nearest_max_total": 6,
+  "row_front_margin_px": 10,
+  "cards": {
+    "locator": "models/trash_locator_jx.onnx",
+    "classifier": "models/trash_classifier_jx.onnx",
+    "note": "旧模型 models/trash_locator.onnx + models/trash_classifier.onnx 仍在，改回这两行即可"
+  }
+}
